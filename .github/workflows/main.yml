@@ -1,0 +1,30 @@
+
+name: Build Wii U WUHB
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    container:
+      image: devkitpro/devkitppc:latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install SDL2
+        run: dkp-pacman -Syu --noconfirm wiiu-sdl2
+
+      - name: Build WUHB
+        run: make
+
+      - name: Upload WUHB
+        uses: actions/upload-artifact@v4
+        with:
+          name: HomeDesigner-wuhb
+          path: HomeDesigner.wuhb
+          if-no-files-found: error
