@@ -1,34 +1,49 @@
+
 name: Build Wii U WUHB
 
 on:
   push:
-    branches: [ main, master ]
+    branches:
+      - main
+      - master
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     container:
       image: devkitpro/devkitppc:latest
+
     env:
       DEVKITPRO: /opt/devkitpro
       DEVKITPPC: /opt/devkitpro/devkitPPC
       WUT_ROOT: /opt/devkitpro/wut
+
     steps:
       - name: Repository laden
         uses: actions/checkout@v4
 
       - name: Wii U SDL2 installieren
-        run: dkp-pacman -Syu --noconfirm wiiu-dev wiiu-sdl2
+        run: |
+          dkp-pacman -Sy --noconfirm
+          dkp-pacman -S --noconfirm wiiu-dev wiiu-sdl2
 
       - name: WUHB bauen
         run: |
           export PATH=$DEVKITPRO/tools/bin:$DEVKITPPC/bin:$PATH
           make
 
+      - name: Prüfen, ob WUHB existiert
+        run: |
+          if [ ! -f HomeDesigner.wuhb ]; then
+            echo "FEHLER: HomeDesigner.wuhb wurde nicht erstellt!"
+            exit 1
+          fi
+
       - name: WUHB hochladen
         uses: actions/upload-artifact@v4
         with:
           name: HomeDesigner-wuhb
- 
-         path: HomeDesigner.wuhb
+          path: HomeDesigner.wuhb
+          if-no-files-found: error
